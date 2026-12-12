@@ -1,6 +1,6 @@
 # Nem Obsidian for VS Code
 
-A high-contrast Dark and Anti-Obsidian Light color theme for Visual Studio Code built by David Kellogg for visual parity with Obsidian's `Orange` workspace and [Nem Obsidian for Orca](https://github.com/davidkellogg032290-collab/nem-obsidian-orca).
+A high-contrast Dark and Anti-Obsidian Light color theme for Visual Studio Code built by David Kellogg for visual parity with Obsidian's `Orange` workspace and [Nem Obsidian for Orca](https://github.com/Nemreaper/nem-obsidian-orca).
 
 ## Previews
 
@@ -19,7 +19,7 @@ A high-contrast Dark and Anti-Obsidian Light color theme for Visual Studio Code 
 
 ## Install
 
-Install from the **Visual Studio Code Marketplace**, or download the `.vsix` from [GitHub Releases](https://github.com/davidkellogg032290-collab/nem-obsidian-vscode/releases) and run:
+Install from the **Visual Studio Code Marketplace**, or download the `.vsix` from [GitHub Releases](https://github.com/Nemreaper/nem-obsidian-vscode/releases) and run:
 
 ```sh
 code --install-extension nem-obsidian-1.0.0.vsix
