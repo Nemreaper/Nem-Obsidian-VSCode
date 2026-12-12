@@ -1,0 +1,46 @@
+{
+  "name": "nem-obsidian",
+  "displayName": "Nem Obsidian",
+  "description": "High-contrast Dark (burnished bronze on matte obsidian) and Anti-Obsidian Light (obsidian ink and dark shards on crisp white) themes for VS Code.",
+  "version": "1.0.0",
+  "publisher": "david-local",
+  "author": {
+    "name": "David Kellogg"
+  },
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0F0F0F",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "dark",
+    "light",
+    "obsidian",
+    "bronze",
+    "orange",
+    "high-contrast",
+    "nem"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Nem Obsidian",
+        "uiTheme": "vs-dark",
+        "path": "./themes/nem-obsidian-dark-color-theme.json"
+      },
+      {
+        "label": "Nem Obsidian Light",
+        "uiTheme": "vs",
+        "path": "./themes/nem-obsidian-light-color-theme.json"
+      }
+    ]
+  }
+}
