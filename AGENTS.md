@@ -1,8 +1,8 @@
-# nem-obsidian-vscode — Agent Entry Point
+# Nem-Obsidian-VSCode — Agent Entry Point
 
 VS Code color-theme extension **Nem Obsidian** (`Nemreaper.nem-obsidian`). It matches Nem Obsidian
 for Orca and Obsidian's `Orange` workspace, with a dark theme and an Anti-Obsidian light theme.
-Remote: `https://github.com/Nemreaper/nem-obsidian-vscode.git`, branch `main`.
+Remote: `https://github.com/Nemreaper/Nem-Obsidian-VSCode.git`, branch `main`.
 
 ## Layout
 
@@ -32,7 +32,7 @@ that each `contributes.themes[].path` exists. Then pick the theme with Color The
 
 ## Repo rules
 
-1. **Palette parity.** Colors are shared with `../nem-obsidian-orca` and the Orange Obsidian theme
+1. **Palette parity.** Colors are shared with `../Nem-Obsidian-Orca` and the Orange Obsidian theme
    backup in `Nem-Hub/Obsidian/themes/`. A palette change here needs the matching change there.
 2. Keep light-theme text and accent pairs at WCAG AA contrast or better.
 3. For a release, bump `version` in `package.json`, add a `CHANGELOG.md` entry, and update the

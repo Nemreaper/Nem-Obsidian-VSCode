@@ -10,11 +10,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Nemreaper/nem-obsidian-vscode.git"
+    "url": "https://github.com/Nemreaper/Nem-Obsidian-VSCode.git"
   },
-  "homepage": "https://github.com/Nemreaper/nem-obsidian-vscode#readme",
+  "homepage": "https://github.com/Nemreaper/Nem-Obsidian-VSCode#readme",
   "bugs": {
-    "url": "https://github.com/Nemreaper/nem-obsidian-vscode/issues"
+    "url": "https://github.com/Nemreaper/Nem-Obsidian-VSCode/issues"
   },
   "icon": "images/icon.png",
   "galleryBanner": {
