@@ -52,4 +52,4 @@ Open **Color Theme** (`Ctrl+K Ctrl+T`) and pick **Nem Obsidian** or **Nem Obsidi
 
 ## Credits
 
-Palette inspired by the [Orange](https://obsidian.md) Obsidian theme by Alex Frangiamore, expanded and calibrated by David Kellogg for VS Code and Orca.
+Palette inspired by the [Orange](https://obsidian.md) Obsidian theme by Alex Frangiamore, expanded and calibrated by Nemreaper for VS Code and Orca.
