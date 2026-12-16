@@ -1,2 +1,9 @@
 *.vsix
 node_modules/
+
+# Local AI agent context (kept on disk, not published)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/
+.agents/

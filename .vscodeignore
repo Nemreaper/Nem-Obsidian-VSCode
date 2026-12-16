@@ -2,3 +2,10 @@
 .vscode-test/**
 *.vsix
 .gitignore
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/**
+.agents/**
+.github/**
+Docs/**
