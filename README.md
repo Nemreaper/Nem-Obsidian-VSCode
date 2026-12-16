@@ -43,8 +43,8 @@ Open **Color Theme** (`Ctrl+K Ctrl+T`) and pick **Nem Obsidian** or **Nem Obsidi
 
 ## More Nem projects
 
-**Editor Themes:**
-- [Nem Obsidian for Orca](https://github.com/Nemreaper/Nem-Obsidian-Orca) · [Nem Obsidian for VS Code](https://github.com/Nemreaper/Nem-Obsidian-VSCode)
+**Editor Themes & Orca Plugins:**
+- [Nem Obsidian for Orca](https://github.com/Nemreaper/Nem-Obsidian-Orca) · [Nem Obsidian for VS Code](https://github.com/Nemreaper/Nem-Obsidian-VSCode) · [Nem Voice for Orca](https://github.com/Nemreaper/Nem-Orca-Voice-Plugin)
 
 **WoW Addons & Tools** ([Nem's Nexus Discord](https://discord.gg/jCp23AmQ6P)):
 - [Nem: DPS Alerts](https://github.com/Nemreaper/NemDpsAlerts) · [Nem: Tank Alerts](https://github.com/Nemreaper/NemTankAlerts) · [Nem: Healer Alerts](https://github.com/Nemreaper/NemHealerAlerts) · [Nem: Pet Alerts](https://github.com/Nemreaper/NemPetAlerts) · [Nem: UI Swap](https://github.com/Nemreaper/NemUISwap)
