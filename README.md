@@ -1,31 +1,33 @@
 # Nem Obsidian for VS Code
 
-A high-contrast Dark and Anti-Obsidian Light color theme for Visual Studio Code built by David Kellogg for visual parity with Obsidian's `Orange` workspace and [Nem Obsidian for Orca](https://github.com/Nemreaper/Nem-Obsidian-Orca).
+Make code easier to distinguish with matching high-contrast dark and light themes.
 
-## Previews
+[Download the VSIX](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases/latest) · [Orca edition](https://github.com/Nemreaper/Nem-Obsidian-Orca)
 
 ### Nem Obsidian (Dark)
 
-![Nem Obsidian Dark preview](images/preview-dark.png)
+![VS Code showing the Nem Obsidian theme JSON with a dark editor, bronze accents and emerald strings](images/preview-dark.png)
+
+*Dark surfaces keep the editor, file tree and syntax in the same palette.*
 
 ### Nem Obsidian Light (Anti-Obsidian)
 
-![Nem Obsidian Light preview](images/preview-light.png)
+![VS Code showing the matching Nem Obsidian Light theme with a white editor and dark text](images/preview-light.png)
+
+*The light variant uses white surfaces, dark ink and deeper syntax colors.*
+
+## Start here
+
+1. Install [Visual Studio Code](https://code.visualstudio.com/), then download the `.vsix` from the release link above.
+2. In Extensions, open the **…** menu and choose **Install from VSIX…**, then select the downloaded file.
+3. Open **Color Theme** (`Ctrl+K Ctrl+T`) and choose **Nem Obsidian** or **Nem Obsidian Light**.
+
+No custom `workbench.colorCustomizations` overrides are required. For the exact supported VS Code version, see `engines.vscode` in [package.json](package.json).
 
 ## Themes Included
 
 - **Nem Obsidian (Dark):** Matte obsidian canvas (`#0F0F0F`), charcoal chrome (`#141414`), burnished bronze sidebar and headings (`#CD7F32` / `#E09548`), deep `#0A0A0A` terminal and code wells, emerald strings and inline code (`#50C878`), AA-lifted cerulean constants and links (`#2A8DCF`), soft crimson errors (`#E06C6C`), custom semantic highlighting, 6-level palette-matched bracket pairs, and VS Code 1.149 Modern UI token coverage.
 - **Nem Obsidian Light (Anti-Obsidian):** Pure `#FFFFFF` paper canvas, `#F2F2F2` chrome, crisp `#141414` obsidian ink (`18.42:1`), literal `#141414` dark obsidian shards with `#E09548` bronze text (`7.51:1`) on focused selections, Activity Bar active icon, primary buttons, and badges, `#F4EFE9` active editor line, `#A24D00` burnt-orange keywords and headings, `#823900` functions and types, `#007A33` emerald strings, `#0067A5` cerulean constants, and an AA-calibrated Light terminal palette.
-
-## Install
-
-Install from the **Visual Studio Code Marketplace**, or download the `.vsix` from [GitHub Releases](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases) and run:
-
-```sh
-code --install-extension nem-obsidian-1.0.0.vsix
-```
-
-Then open **Color Theme** (`Ctrl+K Ctrl+T`) and choose **Nem Obsidian** or **Nem Obsidian Light**. No custom `workbench.colorCustomizations` overrides are required.
 
 ## Credits
 
