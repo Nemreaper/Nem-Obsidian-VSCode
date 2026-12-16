@@ -4,6 +4,13 @@ High-contrast dark and Anti-Obsidian light themes for Visual Studio Code.
 
 [Download v1.0.0 VSIX](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases/latest) · [Orca edition](https://github.com/Nemreaper/Nem-Obsidian-Orca)
 
+![Illustrated Nem Obsidian dark and light VS Code windows](images/cover.png)
+
+*Illustration of the dark and light themes in VS Code, built from the real theme colors. Real captures are under Screenshots.*
+
+<details>
+<summary>Screenshots</summary>
+
 ### Nem Obsidian (Dark)
 
 ![VS Code with the Nem Obsidian theme showing Rust source in a dark editor, with bronze keywords, emerald strings and a matching file tree](images/preview-dark.png)
@@ -15,6 +22,8 @@ High-contrast dark and Anti-Obsidian light themes for Visual Studio Code.
 ![VS Code with the Nem Obsidian Light theme showing the same Rust file on a white editor with dark ink](images/preview-light.png)
 
 *The same file in the light variant: white surfaces, dark ink and deeper syntax colors.*
+
+</details>
 
 ## Download and install
 
