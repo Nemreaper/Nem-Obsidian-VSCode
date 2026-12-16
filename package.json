@@ -2,7 +2,7 @@
   "name": "nem-obsidian",
   "displayName": "Nem Obsidian",
   "description": "High-contrast Dark (burnished bronze on matte obsidian) and Anti-Obsidian Light (obsidian ink and dark shards on crisp white) themes for VS Code.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "Nemreaper",
   "author": {
     "name": "David Kellogg"

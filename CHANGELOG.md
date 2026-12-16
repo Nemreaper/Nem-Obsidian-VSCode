@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-16
+
+- Marketplace page: new illustrated dark and light cover as the hero image. Theme colors are unchanged.
+
 ## 1.0.0 — 2026-12-12
 
 - Initial **Nem Obsidian** release for VS Code with **Nem Obsidian** (Dark) and **Nem Obsidian Light** (Anti-Obsidian Ink & Dark Shards).

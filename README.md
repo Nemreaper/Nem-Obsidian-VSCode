@@ -2,7 +2,7 @@
 
 High-contrast dark and Anti-Obsidian light themes for Visual Studio Code.
 
-[Download v1.0.0 VSIX](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases/latest) · [Orca edition](https://github.com/Nemreaper/Nem-Obsidian-Orca)
+[Download the VSIX](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases/latest) · [Orca edition](https://github.com/Nemreaper/Nem-Obsidian-Orca)
 
 ![Illustrated Nem Obsidian dark and light VS Code windows](images/cover.png)
 
