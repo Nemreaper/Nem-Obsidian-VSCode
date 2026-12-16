@@ -1,8 +1,8 @@
 # Nem Obsidian for VS Code
 
-Make code easier to distinguish with matching high-contrast dark and light themes.
+High-contrast dark and Anti-Obsidian light themes for Visual Studio Code.
 
-[Download the VSIX](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases/latest) · [Orca edition](https://github.com/Nemreaper/Nem-Obsidian-Orca)
+[Download v1.0.0 VSIX](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases/latest) · [Orca edition](https://github.com/Nemreaper/Nem-Obsidian-Orca)
 
 ### Nem Obsidian (Dark)
 
@@ -16,18 +16,30 @@ Make code easier to distinguish with matching high-contrast dark and light theme
 
 *The same file in the light variant: white surfaces, dark ink and deeper syntax colors.*
 
-## Start here
+## Download and install
 
-1. Install [Visual Studio Code](https://code.visualstudio.com/), then download the `.vsix` from the release link above.
-2. In Extensions, open the **…** menu and choose **Install from VSIX…**, then select the downloaded file.
-3. Open **Color Theme** (`Ctrl+K Ctrl+T`) and choose **Nem Obsidian** or **Nem Obsidian Light**.
+Requires [Visual Studio Code](https://code.visualstudio.com/) **1.85.0 or newer** (see `engines.vscode` in [package.json](package.json)).
 
-No custom `workbench.colorCustomizations` overrides are required. For the exact supported VS Code version, see `engines.vscode` in [package.json](package.json).
+1. Download the `.vsix` package from [GitHub Releases (v1.0.0)](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases/latest).
+2. In VS Code Extensions, open the **...** menu, choose **Install from VSIX...**, and select the downloaded file.
 
-## Themes Included
+## Usage
 
-- **Nem Obsidian (Dark):** Matte obsidian canvas (`#0F0F0F`), charcoal chrome (`#141414`), burnished bronze sidebar and headings (`#CD7F32` / `#E09548`), deep `#0A0A0A` terminal and code wells, emerald strings and inline code (`#50C878`), AA-lifted cerulean constants and links (`#2A8DCF`), soft crimson errors (`#E06C6C`), custom semantic highlighting, 6-level palette-matched bracket pairs, and VS Code 1.149 Modern UI token coverage.
-- **Nem Obsidian Light (Anti-Obsidian):** Pure `#FFFFFF` paper canvas, `#F2F2F2` chrome, crisp `#141414` obsidian ink (`18.42:1`), literal `#141414` dark obsidian shards with `#E09548` bronze text (`7.51:1`) on focused selections, Activity Bar active icon, primary buttons, and badges, `#F4EFE9` active editor line, `#A24D00` burnt-orange keywords and headings, `#823900` functions and types, `#007A33` emerald strings, `#0067A5` cerulean constants, and an AA-calibrated Light terminal palette.
+Open **Color Theme** (`Ctrl+K Ctrl+T`) and pick **Nem Obsidian** or **Nem Obsidian Light**. No `workbench.colorCustomizations` overrides are needed.
+
+### What's included
+
+- **Nem Obsidian (Dark):** Matte `#0F0F0F` canvas, `#141414` charcoal chrome, `#CD7F32` / `#E09548` bronze accents, `#0A0A0A` terminal and code wells, `#50C878` emerald strings, `#2A8DCF` cerulean constants, `#E06C6C` crimson errors, custom semantic highlighting, and 6-level palette-matched bracket pairs.
+- **Nem Obsidian Light (Anti-Obsidian):** Pure `#FFFFFF` paper canvas, `#F2F2F2` chrome, `#141414` obsidian ink (`18.42:1`), dark `#141414` active shards with `#E09548` bronze text (`7.51:1`), `#F4EFE9` active editor line, `#A24D00` burnt-orange keywords, `#823900` functions and types, `#007A33` emerald strings, `#0067A5` cerulean constants, and an AA-calibrated Light terminal palette.
+
+## More Nem projects
+
+**Editor Themes:**
+- [Nem Obsidian for Orca](https://github.com/Nemreaper/Nem-Obsidian-Orca) · [Nem Obsidian for VS Code](https://github.com/Nemreaper/Nem-Obsidian-VSCode)
+
+**WoW Addons & Tools** ([Nem's Nexus Discord](https://discord.gg/jCp23AmQ6P)):
+- [Nem: DPS Alerts](https://github.com/Nemreaper/NemDpsAlerts) · [Nem: Tank Alerts](https://github.com/Nemreaper/NemTankAlerts) · [Nem: Healer Alerts](https://github.com/Nemreaper/NemHealerAlerts) · [Nem: Pet Alerts](https://github.com/Nemreaper/NemPetAlerts) · [Nem: UI Swap](https://github.com/Nemreaper/NemUISwap)
+- [Nem WoW Keybinds](https://github.com/Nemreaper/Nem-WoW-Keybinds) · [Nem Sim Coach](https://github.com/Nemreaper/Nem-Sim-Coach) · [Nem PvP Coach](https://github.com/Nemreaper/Nem-PvP-Coach) · [Nem: Blitz Caller](https://github.com/Nemreaper/Nem-Blitz-Caller)
 
 ## Credits
 
