@@ -6,15 +6,15 @@ Make code easier to distinguish with matching high-contrast dark and light theme
 
 ### Nem Obsidian (Dark)
 
-![VS Code showing the Nem Obsidian theme JSON with a dark editor, bronze accents and emerald strings](images/preview-dark.png)
+![VS Code with the Nem Obsidian theme showing Rust source in a dark editor, with bronze keywords, emerald strings and a matching file tree](images/preview-dark.png)
 
-*Dark surfaces keep the editor, file tree and syntax in the same palette.*
+*Real VS Code capture with the released v1.0.0 VSIX, showing Rust source from [Nem Sim Coach](https://github.com/Nemreaper/Nem-Sim-Coach). Dark surfaces keep the editor, file tree and syntax in the same palette.*
 
 ### Nem Obsidian Light (Anti-Obsidian)
 
-![VS Code showing the matching Nem Obsidian Light theme with a white editor and dark text](images/preview-light.png)
+![VS Code with the Nem Obsidian Light theme showing the same Rust file on a white editor with dark ink](images/preview-light.png)
 
-*The light variant uses white surfaces, dark ink and deeper syntax colors.*
+*The same file in the light variant: white surfaces, dark ink and deeper syntax colors.*
 
 ## Start here
 
