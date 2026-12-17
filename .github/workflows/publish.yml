@@ -1,0 +1,191 @@
+name: Package and Publish Extension
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Package and verify the VSIX without publishing or updating a GitHub Release"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Package & Publish VSIX
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Validate manifest and resolve release metadata
+        id: meta
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require("fs");
+
+          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          for (const field of ["name", "publisher", "version", "displayName", "description", "license", "icon"]) {
+            if (!pkg[field] || typeof pkg[field] !== "string") {
+              throw new Error(`Missing or invalid required package.json field: ${field}`);
+            }
+          }
+
+          const themes = pkg.contributes && pkg.contributes.themes;
+          if (!Array.isArray(themes) || themes.length === 0) {
+            throw new Error("package.json contributes.themes must be a non-empty array");
+          }
+          for (const theme of themes) {
+            JSON.parse(fs.readFileSync(theme.path, "utf8"));
+          }
+
+          if (process.env.GITHUB_REF_TYPE === "tag") {
+            const expectedTag = `v${pkg.version}`;
+            if (process.env.GITHUB_REF_NAME !== expectedTag) {
+              throw new Error(`Tag '${process.env.GITHUB_REF_NAME}' does not match package.json version '${pkg.version}' (expected '${expectedTag}')`);
+            }
+          }
+
+          const vsixName = `${pkg.name}-${pkg.version}.vsix`;
+          const vsixPath = `dist/${vsixName}`;
+          const lines = [
+            `version=${pkg.version}`,
+            `extension_id=${pkg.publisher}.${pkg.name}`,
+            `vsix_name=${vsixName}`,
+            `vsix_path=${vsixPath}`,
+          ];
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join("\n")}\n`, "utf8");
+          NODE
+
+      - name: Package and verify VSIX
+        env:
+          VSIX_NAME: ${{ steps.meta.outputs.vsix_name }}
+          VSIX_PATH: ${{ steps.meta.outputs.vsix_path }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          npx --yes @vscode/vsce package --no-dependencies --out "$VSIX_PATH"
+          test -s "$VSIX_PATH"
+
+          python3 - <<'PY'
+          import os
+          import zipfile
+
+          vsix_path = os.environ["VSIX_PATH"]
+          required = {
+              "extension/package.json",
+              "extension/readme.md",
+              "extension/changelog.md",
+              "extension/LICENSE.txt",
+              "extension/images/icon.png",
+              "extension/themes/nem-obsidian-dark-color-theme.json",
+              "extension/themes/nem-obsidian-light-color-theme.json",
+          }
+          forbidden_prefixes = ("extension/.github/", "extension/.claude/", "extension/.agents/", "extension/dist/")
+
+          with zipfile.ZipFile(vsix_path, "r") as zf:
+              bad_member = zf.testzip()
+              if bad_member is not None:
+                  raise SystemExit(f"Corrupt VSIX zip entry: {bad_member}")
+              names = set(zf.namelist())
+
+          missing = sorted(required - names)
+          if missing:
+              raise SystemExit(f"VSIX missing expected files: {missing}")
+
+          leaked = sorted(n for n in names if n.startswith(forbidden_prefixes))
+          if leaked:
+              raise SystemExit(f"VSIX contains forbidden files: {leaked}")
+
+          print(f"Verified VSIX archive: {vsix_path} ({len(names)} entries)")
+          PY
+
+          (
+            cd dist
+            sha256sum "$VSIX_NAME" > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+
+      - name: Upload VSIX and checksums artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nem-obsidian-vsix-${{ steps.meta.outputs.version }}
+          path: |
+            ${{ steps.meta.outputs.vsix_path }}
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish to VS Code Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          VSIX_PATH: ${{ steps.meta.outputs.vsix_path }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            echo "::notice::Dry run enabled; skipping VS Code Marketplace publish."
+            exit 0
+          fi
+          if [ -z "${VSCE_PAT:-}" ]; then
+            echo "::notice::VSCE_PAT secret is not configured; skipping VS Code Marketplace publish."
+            exit 0
+          fi
+          npx --yes @vscode/vsce publish --packagePath "$VSIX_PATH" --skip-duplicate
+
+      - name: Publish to Open VSX Registry
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          VSIX_PATH: ${{ steps.meta.outputs.vsix_path }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            echo "::notice::Dry run enabled; skipping Open VSX Registry publish."
+            exit 0
+          fi
+          if [ -z "${OVSX_PAT:-}" ]; then
+            echo "::notice::OVSX_PAT secret is not configured; skipping Open VSX Registry publish."
+            exit 0
+          fi
+          npx --yes ovsx publish "$VSIX_PATH" --skip-duplicate
+
+      - name: Attach VSIX and checksums to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VSIX_PATH: ${{ steps.meta.outputs.vsix_path }}
+          CHECKSUMS_PATH: dist/SHA256SUMS.txt
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            echo "::notice::Dry run enabled; skipping GitHub Release attachment."
+            exit 0
+          fi
+          if [ "${GITHUB_REF_TYPE:-}" != "tag" ]; then
+            echo "::notice::Workflow was not triggered on a tag (ref type: ${GITHUB_REF_TYPE:-unknown}); skipping GitHub Release attachment."
+            exit 0
+          fi
+          TAG="$GITHUB_REF_NAME"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$VSIX_PATH" "$CHECKSUMS_PATH" --clobber
+          else
+            gh release create "$TAG" "$VSIX_PATH" "$CHECKSUMS_PATH" --title "$TAG" --generate-notes
+          fi
