@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 — 2026-12-19
+
+- Switched `.github/workflows/publish.yml` to Visual Studio Marketplace Trusted Publishing (GitHub Actions OIDC via `@vscode/vsce --oidc` and `id-token: write`), removing the `VSCE_PAT` secret dependency. No theme changes.
+
 ## 1.0.3 — 2026-12-19
 
 - Added automated GitHub Actions release pipeline (`.github/workflows/publish.yml`) for VSIX packaging, archive verification, `SHA256SUMS.txt` checksums, GitHub Release asset attachment, and VS Code Marketplace / Open VSX publishing.
