@@ -2,6 +2,7 @@
 .vscode-test/**
 *.vsix
 .gitignore
+.gitattributes
 AGENTS.md
 CLAUDE.md
 GEMINI.md

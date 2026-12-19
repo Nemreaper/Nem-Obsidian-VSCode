@@ -134,6 +134,7 @@ jobs:
           retention-days: 30
 
       - name: Publish to VS Code Marketplace
+        if: github.ref_type == 'tag' && inputs.dry_run != true
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
           VSIX_PATH: ${{ steps.meta.outputs.vsix_path }}
@@ -144,6 +145,10 @@ jobs:
             echo "::notice::Dry run enabled; skipping VS Code Marketplace publish."
             exit 0
           fi
+          if [ "${GITHUB_REF_TYPE:-}" != "tag" ]; then
+            echo "::notice::Workflow was not triggered on a tag (ref type: ${GITHUB_REF_TYPE:-unknown}); skipping VS Code Marketplace publish."
+            exit 0
+          fi
           if [ -z "${VSCE_PAT:-}" ]; then
             echo "::notice::VSCE_PAT secret is not configured; skipping VS Code Marketplace publish."
             exit 0
@@ -151,6 +156,7 @@ jobs:
           npx --yes @vscode/vsce publish --packagePath "$VSIX_PATH" --skip-duplicate
 
       - name: Publish to Open VSX Registry
+        if: github.ref_type == 'tag' && inputs.dry_run != true
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
           VSIX_PATH: ${{ steps.meta.outputs.vsix_path }}
@@ -159,6 +165,10 @@ jobs:
           set -euo pipefail
           if [ "${DRY_RUN:-false}" = "true" ]; then
             echo "::notice::Dry run enabled; skipping Open VSX Registry publish."
+            exit 0
+          fi
+          if [ "${GITHUB_REF_TYPE:-}" != "tag" ]; then
+            echo "::notice::Workflow was not triggered on a tag (ref type: ${GITHUB_REF_TYPE:-unknown}); skipping Open VSX Registry publish."
             exit 0
           fi
           if [ -z "${OVSX_PAT:-}" ]; then

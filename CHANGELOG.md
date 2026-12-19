@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 — 2026-12-19
+
+- Added automated GitHub Actions release pipeline (`.github/workflows/publish.yml`) for VSIX packaging, archive verification, `SHA256SUMS.txt` checksums, GitHub Release asset attachment, and VS Code Marketplace / Open VSX publishing.
+- Updated `package.json` with a `qna` issues link and `.vscodeignore` to exclude `dist/**` build artifacts.
+- Updated `README.md` with VS Code Marketplace, Open VSX, and checksum-verified VSIX install instructions, and removed the unused Discord invite link. No theme changes.
+
 ## 1.0.2 — 2026-12-16
 
 - Author shown as Nemreaper, Nem Voice linked in More Nem projects, and a leaner package without repository tooling files. No theme changes.
