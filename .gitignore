@@ -1,6 +1,8 @@
 *.vsix
 dist/
 node_modules/
+__pycache__/
+*.py[cod]
 
 # Local AI agent context (kept on disk, not published)
 AGENTS.md

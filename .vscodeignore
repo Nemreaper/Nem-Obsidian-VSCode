@@ -10,3 +10,7 @@ GEMINI.md
 .agents/**
 .github/**
 dist/**
+images/cover.png
+images/preview-*.png
+Scripts/**
+**/__pycache__/**

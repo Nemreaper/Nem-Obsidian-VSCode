@@ -2,7 +2,7 @@
 
 High-contrast dark and Anti-Obsidian light themes for Visual Studio Code.
 
-[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Nemreaper.nem-obsidian) · [Open VSX](https://open-vsx.org/extension/Nemreaper/nem-obsidian) · [GitHub Releases](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases/latest) · [Orca edition](https://github.com/Nemreaper/Nem-Obsidian-Orca)
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Nemreaper.nem-obsidian) · [GitHub Releases](https://github.com/Nemreaper/Nem-Obsidian-VSCode/releases/latest) · [Orca edition](https://github.com/Nemreaper/Nem-Obsidian-Orca)
 
 ![Illustrated Nem Obsidian dark and light VS Code windows](images/cover.png)
 
@@ -36,10 +36,6 @@ Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/item
 ```sh
 code --install-extension Nemreaper.nem-obsidian
 ```
-
-### Open VSX Registry (auto-updates for VS Code forks)
-
-For Cursor, Windsurf, VSCodium, and other Open VSX editors, install from [Open VSX](https://open-vsx.org/extension/Nemreaper/nem-obsidian) or search **Nem Obsidian** (`Nemreaper.nem-obsidian`) in the Extensions panel.
 
 ### Manual VSIX install (fallback)
 

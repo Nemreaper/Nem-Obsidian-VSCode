@@ -20,12 +20,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Package & Publish VSIX
+  package:
+    name: Package & Verify VSIX
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      id-token: write
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      extension_id: ${{ steps.meta.outputs.extension_id }}
+      vsix_name: ${{ steps.meta.outputs.vsix_name }}
+      vsix_path: ${{ steps.meta.outputs.vsix_path }}
+      artifact_name: ${{ steps.meta.outputs.artifact_name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -34,6 +39,9 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
+
+      - name: Validate themes
+        run: python3 Scripts/validate_themes.py
 
       - name: Validate manifest and resolve release metadata
         id: meta
@@ -66,11 +74,13 @@ jobs:
 
           const vsixName = `${pkg.name}-${pkg.version}.vsix`;
           const vsixPath = `dist/${vsixName}`;
+          const artifactName = `nem-obsidian-vsix-${pkg.version}`;
           const lines = [
             `version=${pkg.version}`,
             `extension_id=${pkg.publisher}.${pkg.name}`,
             `vsix_name=${vsixName}`,
             `vsix_path=${vsixPath}`,
+            `artifact_name=${artifactName}`,
           ];
           fs.appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join("\n")}\n`, "utf8");
           NODE
@@ -82,10 +92,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          npx --yes @vscode/vsce package --no-dependencies --out "$VSIX_PATH"
+          npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out "$VSIX_PATH"
           test -s "$VSIX_PATH"
 
           python3 - <<'PY'
+          import fnmatch
           import os
           import zipfile
 
@@ -99,7 +110,17 @@ jobs:
               "extension/themes/nem-obsidian-dark-color-theme.json",
               "extension/themes/nem-obsidian-light-color-theme.json",
           }
-          forbidden_prefixes = ("extension/.github/", "extension/.claude/", "extension/.agents/", "extension/dist/")
+          forbidden_prefixes = (
+              "extension/.github/",
+              "extension/.claude/",
+              "extension/.agents/",
+              "extension/dist/",
+              "extension/Scripts/",
+          )
+          forbidden_globs = (
+              "extension/images/cover.png",
+              "extension/images/preview-*.png",
+          )
 
           with zipfile.ZipFile(vsix_path, "r") as zf:
               bad_member = zf.testzip()
@@ -111,7 +132,11 @@ jobs:
           if missing:
               raise SystemExit(f"VSIX missing expected files: {missing}")
 
-          leaked = sorted(n for n in names if n.startswith(forbidden_prefixes))
+          leaked = sorted(
+              n for n in names
+              if n.startswith(forbidden_prefixes)
+              or any(fnmatch.fnmatch(n, pat) for pat in forbidden_globs)
+          )
           if leaked:
               raise SystemExit(f"VSIX contains forbidden files: {leaked}")
 
@@ -127,17 +152,44 @@ jobs:
       - name: Upload VSIX and checksums artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: nem-obsidian-vsix-${{ steps.meta.outputs.version }}
+          name: ${{ steps.meta.outputs.artifact_name }}
           path: |
             ${{ steps.meta.outputs.vsix_path }}
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
 
+  publish:
+    name: Publish VSIX
+    needs: package
+    if: github.ref_type == 'tag' && inputs.dry_run != true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Download VSIX and checksums artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ needs.package.outputs.artifact_name }}
+          path: dist
+
+      - name: Verify downloaded artifact checksums
+        run: |
+          set -euo pipefail
+          (
+            cd dist
+            sha256sum -c SHA256SUMS.txt
+          )
+
       - name: Publish to VS Code Marketplace
-        if: github.ref_type == 'tag' && inputs.dry_run != true
         env:
-          VSIX_PATH: ${{ steps.meta.outputs.vsix_path }}
+          VSIX_PATH: ${{ needs.package.outputs.vsix_path }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
@@ -149,34 +201,13 @@ jobs:
             echo "::notice::Workflow was not triggered on a tag (ref type: ${GITHUB_REF_TYPE:-unknown}); skipping VS Code Marketplace publish."
             exit 0
           fi
-          npx --yes @vscode/vsce@latest publish --oidc --packagePath "$VSIX_PATH" --skip-duplicate
-
-      - name: Publish to Open VSX Registry
-        if: github.ref_type == 'tag' && inputs.dry_run != true
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-          VSIX_PATH: ${{ steps.meta.outputs.vsix_path }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          set -euo pipefail
-          if [ "${DRY_RUN:-false}" = "true" ]; then
-            echo "::notice::Dry run enabled; skipping Open VSX Registry publish."
-            exit 0
-          fi
-          if [ "${GITHUB_REF_TYPE:-}" != "tag" ]; then
-            echo "::notice::Workflow was not triggered on a tag (ref type: ${GITHUB_REF_TYPE:-unknown}); skipping Open VSX Registry publish."
-            exit 0
-          fi
-          if [ -z "${OVSX_PAT:-}" ]; then
-            echo "::notice::OVSX_PAT secret is not configured; skipping Open VSX Registry publish."
-            exit 0
-          fi
-          npx --yes ovsx publish "$VSIX_PATH" --skip-duplicate
+          npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX_PATH" --skip-duplicate
 
       - name: Attach VSIX and checksums to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          VSIX_PATH: ${{ steps.meta.outputs.vsix_path }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          VSIX_PATH: ${{ needs.package.outputs.vsix_path }}
           CHECKSUMS_PATH: dist/SHA256SUMS.txt
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
@@ -190,8 +221,29 @@ jobs:
             exit 0
           fi
           TAG="$GITHUB_REF_NAME"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$VSIX_PATH" "$CHECKSUMS_PATH" --clobber
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$VSIX_PATH" "$CHECKSUMS_PATH" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" "$VSIX_PATH" "$CHECKSUMS_PATH" --title "$TAG" --generate-notes
+            gh release create "$TAG" "$VSIX_PATH" "$CHECKSUMS_PATH" --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
           fi
+
+      - name: Publish to Open VSX Registry
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          VSIX_PATH: ${{ needs.package.outputs.vsix_path }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            echo "::notice::Dry run enabled; skipping Open VSX Registry publish."
+            exit 0
+          fi
+          if [ "${GITHUB_REF_TYPE:-}" != "tag" ]; then
+            echo "::notice::Workflow was not triggered on a tag (ref type: ${GITHUB_REF_TYPE:-unknown}); skipping Open VSX Registry publish."
+            exit 0
+          fi
+          if [ -z "${OVSX_PAT:-}" ]; then
+            echo "::warning::OVSX_PAT secret is not configured; skipping Open VSX Registry publish."
+            exit 0
+          fi
+          npx --yes ovsx@1.5.0 publish "$VSIX_PATH" --skip-duplicate
