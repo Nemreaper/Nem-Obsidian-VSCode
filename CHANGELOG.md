@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.5 — 2026-12-24
+
+- Improved debugging status bar contrast to WCAG AA+ in both Dark (`#0A2030` background / `#CCCCCC` foreground) and Light (`#E8F1F7` background / `#141414` foreground) themes.
+- Added `list.activeSelectionIconForeground` (`#E09548`) so selected outline and sidebar icons stay legible against active selection backgrounds.
+- Lowered diff editor inserted/removed line and text highlight opacity in both themes to keep diff foreground text clear.
+- Added base `variable.language` scope coverage alongside language-specific `self`/`this` highlighting rules.
+- Added `editor.stackFrameHighlightBackground` for paused debug lines in both Dark and Light themes.
+- Added Git decoration colors for staged modified, staged deleted, and renamed files.
+- Removed the unused `sideBarStickyScrollHover.background` key from both themes.
+- Trimmed `.vsix` package size by excluding cover art, preview screenshots, and repository scripts in `.vscodeignore`.
+- Added automated theme JSON, parity, and WCAG contrast validation (`.github/workflows/validate.yml`) and hardened `.github/workflows/publish.yml` packaging checks.
+
 ## 1.0.4 — 2026-12-19
 
 - Switched `.github/workflows/publish.yml` to Visual Studio Marketplace Trusted Publishing (GitHub Actions OIDC via `@vscode/vsce --oidc` and `id-token: write`), removing the `VSCE_PAT` secret dependency. No theme changes.
