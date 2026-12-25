@@ -7,13 +7,18 @@ Checks:
 3. Equal key sets (colors, semanticTokenColors, and tokenColors rule/scope parity) across Dark and Light themes.
 4. Valid uiTheme values in package.json matching each theme JSON's type field.
 5. WCAG 2.1 contrast ratios across key foreground/background pairs (including F2, F3, and F11 tokens).
+6. Optional release metadata / tag parity (--expected-tag, --github-output) and VSIX archive verification (--verify-vsix).
 """
 
 from __future__ import annotations
 
+import argparse
+import fnmatch
 import json
 import re
 import sys
+import zipfile
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -96,6 +101,55 @@ SEMANTIC_CONTRAST_KEYS: tuple[str, ...] = (
     "type",
     "number",
     "variable",
+)
+
+REQUIRED_MANIFEST_FIELDS: tuple[str, ...] = (
+    "name",
+    "publisher",
+    "version",
+    "displayName",
+    "description",
+    "license",
+    "icon",
+)
+
+REQUIRED_VSIX_ENTRIES: frozenset[str] = frozenset(
+    {
+        "extension/package.json",
+        "extension/readme.md",
+        "extension/changelog.md",
+        "extension/LICENSE.txt",
+        "extension/images/icon.png",
+        "extension/themes/nem-obsidian-dark-color-theme.json",
+        "extension/themes/nem-obsidian-light-color-theme.json",
+    }
+)
+
+FORBIDDEN_VSIX_EXACT: frozenset[str] = frozenset(
+    {
+        "extension/AGENTS.md",
+        "extension/CLAUDE.md",
+        "extension/GEMINI.md",
+        "extension/.gitignore",
+        "extension/.gitattributes",
+        "extension/images/cover.png",
+    }
+)
+
+FORBIDDEN_VSIX_PREFIXES: tuple[str, ...] = (
+    "extension/.vscode/",
+    "extension/.vscode-test/",
+    "extension/.claude/",
+    "extension/.agents/",
+    "extension/.github/",
+    "extension/dist/",
+    "extension/Scripts/",
+)
+
+FORBIDDEN_VSIX_GLOBS: tuple[str, ...] = (
+    "extension/images/preview-*.png",
+    "*.vsix",
+    "*/__pycache__/*",
 )
 
 
@@ -422,25 +476,169 @@ def validate_repo(repo_root: Path) -> list[str]:
     return errors
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = argv if argv is not None else sys.argv[1:]
-    repo_root = Path(args[0]).resolve() if args else Path(__file__).resolve().parent.parent
-    errors = validate_repo(repo_root)
-    if errors:
-        print(f"Theme validation FAILED ({len(errors)} error(s)):", file=sys.stderr)
-        for err in errors:
-            print(f"  - {err}", file=sys.stderr)
-        return 1
+def validate_manifest_metadata(
+    pkg: dict[str, Any],
+    *,
+    expected_tag: str | None = None,
+) -> tuple[list[str], dict[str, str]]:
+    """Validate required package.json release fields and optional tag parity."""
+    errors: list[str] = []
+    for field in REQUIRED_MANIFEST_FIELDS:
+        val = pkg.get(field)
+        if not isinstance(val, str) or not val.strip():
+            errors.append(f"Missing or invalid required package.json field: {field}")
 
-    pkg = json.loads((repo_root / "package.json").read_text(encoding="utf-8"))
-    theme_entries = pkg["contributes"]["themes"]
-    first_theme = json.loads((repo_root / theme_entries[0]["path"]).read_text(encoding="utf-8"))
-    color_count = len(first_theme.get("colors", {}))
-    print(
-        f"Theme validation PASSED: {len(theme_entries)} themes, "
-        f"{color_count} color keys in parity, "
-        f"{len(UI_CONTRAST_CHECKS)} UI + {len(SEMANTIC_CONTRAST_KEYS)} semantic WCAG 2.1 checks per theme."
+    if errors:
+        return errors, {}
+
+    version = pkg["version"]
+    name = pkg["name"]
+    publisher = pkg["publisher"]
+
+    if expected_tag is not None:
+        expected = f"v{version}"
+        if expected_tag != expected:
+            errors.append(
+                f"Tag '{expected_tag}' does not match package.json version '{version}' "
+                f"(expected '{expected}')"
+            )
+
+    vsix_name = f"{name}-{version}.vsix"
+    metadata = {
+        "version": version,
+        "extension_id": f"{publisher}.{name}",
+        "vsix_name": vsix_name,
+        "vsix_path": f"dist/{vsix_name}",
+        "artifact_name": f"nem-obsidian-vsix-{version}",
+    }
+    return errors, metadata
+
+
+def _is_forbidden_vsix_entry(name: str) -> bool:
+    norm = name.replace("\\", "/")
+    if norm in FORBIDDEN_VSIX_EXACT:
+        return True
+    if any(norm.startswith(prefix) or norm == prefix.rstrip("/") for prefix in FORBIDDEN_VSIX_PREFIXES):
+        return True
+    if any(fnmatch.fnmatch(norm, pat) for pat in FORBIDDEN_VSIX_GLOBS):
+        return True
+    if norm.endswith(".vsix") or "__pycache__" in norm.split("/"):
+        return True
+    return False
+
+
+def verify_vsix(vsix_path: Path) -> list[str]:
+    """Verify VSIX archive integrity, required entries, and .vscodeignore leak exclusions."""
+    if not vsix_path.is_file():
+        return [f"VSIX file not found: {vsix_path}"]
+
+    try:
+        with zipfile.ZipFile(vsix_path, "r") as zf:
+            bad_member = zf.testzip()
+            if bad_member is not None:
+                return [f"Corrupt VSIX zip entry: {bad_member}"]
+            names = {name.replace("\\", "/") for name in zf.namelist()}
+    except (zipfile.BadZipFile, OSError, zlib.error) as exc:
+        return [f"Corrupt or invalid VSIX zip archive '{vsix_path}': {exc}"]
+
+    errors: list[str] = []
+    missing = sorted(REQUIRED_VSIX_ENTRIES - names)
+    if missing:
+        errors.append(f"VSIX missing expected files: {missing}")
+
+    leaked = sorted(name for name in names if _is_forbidden_vsix_entry(name))
+    if leaked:
+        errors.append(f"VSIX contains forbidden files: {leaked}")
+
+    return errors
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Validate Nem Obsidian VS Code themes and VSIX packages.")
+    parser.add_argument(
+        "repo_root",
+        nargs="?",
+        default=None,
+        help="Optional repository root path (defaults to parent of Scripts/).",
     )
+    parser.add_argument(
+        "--expected-tag",
+        default=None,
+        help="Verify release tag matches package.json version (v<version>).",
+    )
+    parser.add_argument(
+        "--github-output",
+        default=None,
+        help="Append resolved release metadata (version, extension_id, vsix_name, vsix_path, artifact_name) to this file.",
+    )
+    parser.add_argument(
+        "--verify-vsix",
+        default=None,
+        help="Verify a packaged .vsix archive for integrity, required entries, and .vscodeignore exclusions.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_parser()
+    ns = parser.parse_args(argv)
+
+    run_repo_checks = (
+        ns.verify_vsix is None
+        or ns.repo_root is not None
+        or ns.expected_tag is not None
+        or ns.github_output is not None
+    )
+
+    if run_repo_checks:
+        repo_root = (
+            Path(ns.repo_root).resolve()
+            if ns.repo_root is not None
+            else Path(__file__).resolve().parent.parent
+        )
+        errors = validate_repo(repo_root)
+        metadata: dict[str, str] = {}
+        pkg: dict[str, Any] | None = None
+        if not errors:
+            pkg = json.loads((repo_root / "package.json").read_text(encoding="utf-8"))
+            if ns.expected_tag is not None or ns.github_output is not None:
+                meta_errors, metadata = validate_manifest_metadata(pkg, expected_tag=ns.expected_tag)
+                errors.extend(meta_errors)
+
+        if errors:
+            print(f"Theme validation FAILED ({len(errors)} error(s)):", file=sys.stderr)
+            for err in errors:
+                print(f"  - {err}", file=sys.stderr)
+            return 1
+
+        if ns.github_output is not None:
+            out_path = Path(ns.github_output)
+            lines = [f"{key}={value}" for key, value in metadata.items()]
+            with out_path.open("a", encoding="utf-8", newline="\n") as fh:
+                fh.write("\n".join(lines) + "\n")
+
+        assert pkg is not None
+        theme_entries = pkg["contributes"]["themes"]
+        first_theme = json.loads((repo_root / theme_entries[0]["path"]).read_text(encoding="utf-8"))
+        color_count = len(first_theme.get("colors", {}))
+        print(
+            f"Theme validation PASSED: {len(theme_entries)} themes, "
+            f"{color_count} color keys in parity, "
+            f"{len(UI_CONTRAST_CHECKS)} UI + {len(SEMANTIC_CONTRAST_KEYS)} semantic WCAG 2.1 checks per theme."
+        )
+
+    if ns.verify_vsix is not None:
+        vsix_path = Path(ns.verify_vsix)
+        vsix_errors = verify_vsix(vsix_path)
+        if vsix_errors:
+            print(f"VSIX verification FAILED ({len(vsix_errors)} error(s)):", file=sys.stderr)
+            for err in vsix_errors:
+                print(f"  - {err}", file=sys.stderr)
+            return 1
+        with zipfile.ZipFile(vsix_path, "r") as zf:
+            entry_count = len(zf.namelist())
+        print(f"Verified VSIX archive: {vsix_path} ({entry_count} entries)")
+
     return 0
 
 

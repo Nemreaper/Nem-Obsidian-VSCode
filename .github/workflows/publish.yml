@@ -40,50 +40,22 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
       - name: Validate themes
         run: python3 Scripts/validate_themes.py
 
+      - name: Run validator unit tests
+        run: python3 -m unittest discover -s Scripts/Tests -p "test_*.py" -v
+
       - name: Validate manifest and resolve release metadata
         id: meta
-        run: |
-          set -euo pipefail
-          node - <<'NODE'
-          const fs = require("fs");
-
-          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-          for (const field of ["name", "publisher", "version", "displayName", "description", "license", "icon"]) {
-            if (!pkg[field] || typeof pkg[field] !== "string") {
-              throw new Error(`Missing or invalid required package.json field: ${field}`);
-            }
-          }
-
-          const themes = pkg.contributes && pkg.contributes.themes;
-          if (!Array.isArray(themes) || themes.length === 0) {
-            throw new Error("package.json contributes.themes must be a non-empty array");
-          }
-          for (const theme of themes) {
-            JSON.parse(fs.readFileSync(theme.path, "utf8"));
-          }
-
-          if (process.env.GITHUB_REF_TYPE === "tag") {
-            const expectedTag = `v${pkg.version}`;
-            if (process.env.GITHUB_REF_NAME !== expectedTag) {
-              throw new Error(`Tag '${process.env.GITHUB_REF_NAME}' does not match package.json version '${pkg.version}' (expected '${expectedTag}')`);
-            }
-          }
-
-          const vsixName = `${pkg.name}-${pkg.version}.vsix`;
-          const vsixPath = `dist/${vsixName}`;
-          const artifactName = `nem-obsidian-vsix-${pkg.version}`;
-          const lines = [
-            `version=${pkg.version}`,
-            `extension_id=${pkg.publisher}.${pkg.name}`,
-            `vsix_name=${vsixName}`,
-            `vsix_path=${vsixPath}`,
-            `artifact_name=${artifactName}`,
-          ];
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join("\n")}\n`, "utf8");
-          NODE
+        env:
+          EXPECTED_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: python3 Scripts/validate_themes.py ${EXPECTED_TAG:+--expected-tag "$EXPECTED_TAG"} --github-output "$GITHUB_OUTPUT"
 
       - name: Package and verify VSIX
         env:
@@ -94,55 +66,7 @@ jobs:
           mkdir -p dist
           npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out "$VSIX_PATH"
           test -s "$VSIX_PATH"
-
-          python3 - <<'PY'
-          import fnmatch
-          import os
-          import zipfile
-
-          vsix_path = os.environ["VSIX_PATH"]
-          required = {
-              "extension/package.json",
-              "extension/readme.md",
-              "extension/changelog.md",
-              "extension/LICENSE.txt",
-              "extension/images/icon.png",
-              "extension/themes/nem-obsidian-dark-color-theme.json",
-              "extension/themes/nem-obsidian-light-color-theme.json",
-          }
-          forbidden_prefixes = (
-              "extension/.github/",
-              "extension/.claude/",
-              "extension/.agents/",
-              "extension/dist/",
-              "extension/Scripts/",
-          )
-          forbidden_globs = (
-              "extension/images/cover.png",
-              "extension/images/preview-*.png",
-          )
-
-          with zipfile.ZipFile(vsix_path, "r") as zf:
-              bad_member = zf.testzip()
-              if bad_member is not None:
-                  raise SystemExit(f"Corrupt VSIX zip entry: {bad_member}")
-              names = set(zf.namelist())
-
-          missing = sorted(required - names)
-          if missing:
-              raise SystemExit(f"VSIX missing expected files: {missing}")
-
-          leaked = sorted(
-              n for n in names
-              if n.startswith(forbidden_prefixes)
-              or any(fnmatch.fnmatch(n, pat) for pat in forbidden_globs)
-          )
-          if leaked:
-              raise SystemExit(f"VSIX contains forbidden files: {leaked}")
-
-          print(f"Verified VSIX archive: {vsix_path} ({len(names)} entries)")
-          PY
-
+          python3 Scripts/validate_themes.py --verify-vsix "$VSIX_PATH"
           (
             cd dist
             sha256sum "$VSIX_NAME" > SHA256SUMS.txt

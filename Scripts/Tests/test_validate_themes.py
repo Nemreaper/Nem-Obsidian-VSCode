@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import copy
+import io
 import json
 import sys
 import tempfile
 import unittest
+import zipfile
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -171,6 +174,191 @@ class TestValidateThemes(unittest.TestCase):
             any("F11 git renamed on sidebar" in err for err in errors),
             f"Expected F11 renamed contrast error, got: {errors}",
         )
+
+
+def _write_vsix(path: Path, entries: dict[str, bytes]) -> Path:
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for name, content in entries.items():
+            zf.writestr(name, content)
+    return path
+
+
+def _valid_vsix_entries() -> dict[str, bytes]:
+    return {
+        "[Content_Types].xml": b"<Types/>",
+        "extension.vsixmanifest": b"<PackageManifest/>",
+        "extension/package.json": b'{"name":"nem-obsidian","version":"1.0.5"}',
+        "extension/readme.md": b"# Nem Obsidian\n",
+        "extension/changelog.md": b"# Changelog\n",
+        "extension/LICENSE.txt": b"MIT\n",
+        "extension/images/icon.png": b"\x89PNG\r\n\x1a\n",
+        "extension/themes/nem-obsidian-dark-color-theme.json": b"{}",
+        "extension/themes/nem-obsidian-light-color-theme.json": b"{}",
+    }
+
+
+class TestTagAndVsixVerification(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.base_pkg = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))
+        cls.base_dark = json.loads(
+            (REPO_ROOT / "themes" / "nem-obsidian-dark-color-theme.json").read_text(encoding="utf-8")
+        )
+        cls.base_light = json.loads(
+            (REPO_ROOT / "themes" / "nem-obsidian-light-color-theme.json").read_text(encoding="utf-8")
+        )
+
+    def test_expected_tag_matches_and_writes_github_output(self) -> None:
+        version = self.base_pkg["version"]
+        with tempfile.TemporaryDirectory() as td:
+            gh_out = Path(td) / "github_output.txt"
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = vt.main([
+                    str(REPO_ROOT),
+                    "--expected-tag",
+                    f"v{version}",
+                    "--github-output",
+                    str(gh_out),
+                ])
+            self.assertEqual(rc, 0)
+            lines = dict(
+                line.split("=", 1)
+                for line in gh_out.read_text(encoding="utf-8").splitlines()
+                if "=" in line
+            )
+            self.assertEqual(lines["version"], version)
+            self.assertEqual(lines["extension_id"], f"{self.base_pkg['publisher']}.{self.base_pkg['name']}")
+            self.assertEqual(lines["vsix_name"], f"{self.base_pkg['name']}-{version}.vsix")
+            self.assertEqual(lines["vsix_path"], f"dist/{self.base_pkg['name']}-{version}.vsix")
+            self.assertEqual(lines["artifact_name"], f"nem-obsidian-vsix-{version}")
+
+    def test_catches_bad_tag_mismatch(self) -> None:
+        version = self.base_pkg["version"]
+        for bad_tag in ("v9.9.9", version, ""):
+            with self.subTest(bad_tag=bad_tag):
+                err_buf = io.StringIO()
+                with redirect_stderr(err_buf):
+                    rc = vt.main([str(REPO_ROOT), "--expected-tag", bad_tag])
+                self.assertEqual(rc, 1)
+                self.assertIn("does not match package.json version", err_buf.getvalue())
+
+    def test_catches_missing_required_manifest_field(self) -> None:
+        pkg = copy.deepcopy(self.base_pkg)
+        pkg["icon"] = ""
+        with tempfile.TemporaryDirectory() as td:
+            fixture = _write_fixture_repo(
+                Path(td), pkg, copy.deepcopy(self.base_dark), copy.deepcopy(self.base_light)
+            )
+            errors, _ = vt.validate_manifest_metadata(pkg, expected_tag=f"v{pkg['version']}")
+            self.assertTrue(
+                any("icon" in err for err in errors),
+                f"Expected missing icon field error, got: {errors}",
+            )
+            err_buf = io.StringIO()
+            with redirect_stderr(err_buf):
+                rc = vt.main([str(fixture), "--expected-tag", f"v{pkg['version']}"])
+            self.assertEqual(rc, 1)
+
+    def test_valid_vsix_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            vsix = _write_vsix(Path(td) / "ok.vsix", _valid_vsix_entries())
+            errors = vt.verify_vsix(vsix)
+            self.assertEqual(errors, [])
+            out_buf = io.StringIO()
+            with redirect_stdout(out_buf):
+                rc = vt.main(["--verify-vsix", str(vsix)])
+            self.assertEqual(rc, 0)
+            self.assertIn("Verified VSIX archive", out_buf.getvalue())
+
+    def test_catches_missing_required_vsix_entry(self) -> None:
+        for missing_entry in (
+            "extension/package.json",
+            "extension/readme.md",
+            "extension/changelog.md",
+            "extension/LICENSE.txt",
+            "extension/images/icon.png",
+            "extension/themes/nem-obsidian-dark-color-theme.json",
+            "extension/themes/nem-obsidian-light-color-theme.json",
+        ):
+            with self.subTest(missing_entry=missing_entry):
+                entries = _valid_vsix_entries()
+                del entries[missing_entry]
+                with tempfile.TemporaryDirectory() as td:
+                    vsix = _write_vsix(Path(td) / "missing.vsix", entries)
+                    errors = vt.verify_vsix(vsix)
+                self.assertTrue(
+                    any(missing_entry in err and "missing" in err.lower() for err in errors),
+                    f"Expected missing entry error for {missing_entry}, got: {errors}",
+                )
+
+    def test_catches_forbidden_leaked_files_in_vsix(self) -> None:
+        leaked_cases = [
+            "extension/AGENTS.md",
+            "extension/CLAUDE.md",
+            "extension/GEMINI.md",
+            "extension/.gitignore",
+            "extension/.gitattributes",
+            "extension/.vscode/settings.json",
+            "extension/.vscode-test/run.json",
+            "extension/.claude/settings.json",
+            "extension/.agents/notes.md",
+            "extension/.github/workflows/publish.yml",
+            "extension/dist/nem-obsidian-1.0.5.vsix",
+            "extension/nem-obsidian-1.0.5.vsix",
+            "extension/Scripts/validate_themes.py",
+            "extension/Scripts/Tests/test_validate_themes.py",
+            "extension/images/cover.png",
+            "extension/images/preview-dark.png",
+            "extension/images/preview-light.png",
+            "extension/Scripts/__pycache__/validate_themes.cpython-312.pyc",
+        ]
+        for leaked in leaked_cases:
+            with self.subTest(leaked=leaked):
+                entries = _valid_vsix_entries()
+                entries[leaked] = b"leaked"
+                with tempfile.TemporaryDirectory() as td:
+                    vsix = _write_vsix(Path(td) / "leaked.vsix", entries)
+                    errors = vt.verify_vsix(vsix)
+                    self.assertTrue(
+                        any(leaked in err and "forbidden" in err.lower() for err in errors),
+                        f"Expected forbidden leak error for {leaked}, got: {errors}",
+                    )
+                    err_buf = io.StringIO()
+                    with redirect_stderr(err_buf):
+                        rc = vt.main(["--verify-vsix", str(vsix)])
+                    self.assertEqual(rc, 1)
+
+    def test_catches_corrupt_vsix_zip(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            # Non-zip garbage bytes
+            bad_zip = Path(td) / "not-a-zip.vsix"
+            bad_zip.write_bytes(b"this is definitely not a zip archive")
+            errors = vt.verify_vsix(bad_zip)
+            self.assertTrue(
+                any("corrupt" in err.lower() or "invalid" in err.lower() for err in errors),
+                f"Expected corrupt zip error for garbage bytes, got: {errors}",
+            )
+
+            # Zip with corrupted CRC/payload
+            corrupt_crc = _write_vsix(Path(td) / "bad-crc.vsix", _valid_vsix_entries())
+            raw = bytearray(corrupt_crc.read_bytes())
+            # Corrupt a byte inside the first local file entry payload
+            raw[60] ^= 0xFF
+            corrupt_crc.write_bytes(bytes(raw))
+            errors_crc = vt.verify_vsix(corrupt_crc)
+            self.assertTrue(
+                any("corrupt" in err.lower() or "invalid" in err.lower() for err in errors_crc),
+                f"Expected corrupt zip error for bad CRC, got: {errors_crc}",
+            )
+
+            # Missing VSIX path
+            missing_vsix = Path(td) / "does-not-exist.vsix"
+            errors_missing = vt.verify_vsix(missing_vsix)
+            self.assertTrue(
+                any("not found" in err.lower() for err in errors_missing),
+                f"Expected not found error, got: {errors_missing}",
+            )
 
 
 if __name__ == "__main__":

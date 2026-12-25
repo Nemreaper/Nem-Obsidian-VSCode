@@ -15,7 +15,7 @@ High-contrast dark and Anti-Obsidian light themes for Visual Studio Code.
 
 ![VS Code with the Nem Obsidian theme showing Rust source in a dark editor, with bronze keywords, emerald strings and a matching file tree](images/preview-dark.png)
 
-*Real VS Code capture with the released v1.0.0 VSIX, showing Rust source from [Nem Sim Coach](https://github.com/Nemreaper/Nem-Sim-Coach). Dark surfaces keep the editor, file tree and syntax in the same palette.*
+*Real VS Code capture of the installed Nem Obsidian extension, showing Rust source from [Nem Sim Coach](https://github.com/Nemreaper/Nem-Sim-Coach). Dark surfaces keep the editor, file tree and syntax in the same palette.*
 
 ### Nem Obsidian Light (Anti-Obsidian)
 
