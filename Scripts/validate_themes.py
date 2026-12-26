@@ -132,6 +132,7 @@ FORBIDDEN_VSIX_EXACT: frozenset[str] = frozenset(
         "extension/GEMINI.md",
         "extension/.gitignore",
         "extension/.gitattributes",
+        "extension/pyproject.toml",
         "extension/images/cover.png",
     }
 )
@@ -142,6 +143,7 @@ FORBIDDEN_VSIX_PREFIXES: tuple[str, ...] = (
     "extension/.claude/",
     "extension/.agents/",
     "extension/.github/",
+    "extension/.ruff_cache/",
     "extension/dist/",
     "extension/Scripts/",
 )
@@ -150,6 +152,7 @@ FORBIDDEN_VSIX_GLOBS: tuple[str, ...] = (
     "extension/images/preview-*.png",
     "*.vsix",
     "*/__pycache__/*",
+    "*/.ruff_cache/*",
 )
 
 
@@ -522,9 +525,8 @@ def _is_forbidden_vsix_entry(name: str) -> bool:
         return True
     if any(fnmatch.fnmatch(norm, pat) for pat in FORBIDDEN_VSIX_GLOBS):
         return True
-    if norm.endswith(".vsix") or "__pycache__" in norm.split("/"):
-        return True
-    return False
+    segments = norm.split("/")
+    return norm.endswith(".vsix") or "__pycache__" in segments or ".ruff_cache" in segments
 
 
 def verify_vsix(vsix_path: Path) -> list[str]:

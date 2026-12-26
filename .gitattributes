@@ -1,2 +1,6 @@
+*.py text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
 /.github/workflows/discord-mod-dev-alerts.yml export-ignore
 /.gitattributes export-ignore

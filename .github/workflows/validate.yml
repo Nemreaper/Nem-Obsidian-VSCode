@@ -24,8 +24,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Lint Python with ruff
+        run: |
+          python3 -m pip install --no-cache-dir "ruff==0.16.0"
+          ruff check .
+
       - name: Validate themes
         run: python3 Scripts/validate_themes.py
 
       - name: Run validator unit tests
-        run: python3 -m unittest discover -s Scripts/Tests -p "test_*.py" -v
+        run: python3 -m unittest discover -p "test_*.py" -v

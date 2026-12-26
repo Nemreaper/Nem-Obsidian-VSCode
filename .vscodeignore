@@ -3,6 +3,8 @@
 *.vsix
 .gitignore
 .gitattributes
+pyproject.toml
+.ruff_cache/**
 AGENTS.md
 CLAUDE.md
 GEMINI.md
