@@ -180,6 +180,19 @@ UI_CONTRAST_CHECKS: tuple[tuple[str, str, str, str | None, float], ...] = (
     ),
     ("R9 chat request bubble", "foreground", "chat.requestBubbleBackground", None, 4.5),
     ("R9 chat request bubble hover", "foreground", "chat.requestBubbleHoverBackground", None, 4.5),
+    ("R9 sidebar section header", "sideBarSectionHeader.foreground", "sideBarSectionHeader.background", None, 4.5),
+    ("R9 list inactive selection", "list.inactiveSelectionForeground", "list.inactiveSelectionBackground", None, 4.5),
+    (
+        "R9 suggest widget selected icon",
+        "editorSuggestWidget.selectedIconForeground",
+        "editorSuggestWidget.selectedBackground",
+        None,
+        4.5,
+    ),
+    ("R9 input validation error", "inputValidation.errorForeground", "inputValidation.errorBackground", None, 4.5),
+    ("R9 input validation warning", "inputValidation.warningForeground", "inputValidation.warningBackground", None, 4.5),
+    ("R9 input validation info", "inputValidation.infoForeground", "inputValidation.infoBackground", None, 4.5),
+    ("R9 editor placeholder", "editor.placeholder.foreground", "editor.background", None, 4.5),
 )
 
 SEMANTIC_CONTRAST_KEYS: tuple[str, ...] = (
