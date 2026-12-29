@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.0 — 2026-12-28
+
+- Added 58 new VS Code 1.151+ theme color tokens (`352 -> 410` total across Dark and `O4 — True Anti-Obsidian` Light with exact Dark/Light parity), covering `agents*`, `surface.*`, `tab.selected*`, and `statusBarItem.*` (including `statusBarItem.errorHoverForeground`).
+- Extended `Scripts/validate_themes.py` and unit tests with WCAG 2.1 `>= 4.5:1` contrast validation across all new UI pairs (`45 UI + 7 semantic` checks per theme).
+
 ## 1.0.5 — 2026-12-24
 
 - Improved debugging status bar contrast to WCAG AA+ in both Dark (`#0A2030` background / `#CCCCCC` foreground) and Light (`#E8F1F7` background / `#141414` foreground) themes.
