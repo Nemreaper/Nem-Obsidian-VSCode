@@ -141,6 +141,7 @@
     "sideBar.foreground": "#141414",
     "sideBar.border": "#CCCCCC",
     "sideBarTitle.foreground": "#141414",
+    "sideBarTitle.connectedTabsBorder": "#CCCCCC",
     "sideBarSectionHeader.background": "#F2F2F2",
     "sideBarSectionHeader.foreground": "#141414",
     "sideBarSectionHeader.border": "#CCCCCC",
@@ -213,6 +214,7 @@
     "list.warningForeground": "#9A4700",
     "list.dropBackground": "#A24D0024",
     "tree.indentGuidesStroke": "#D6D6D6",
+    "tree.inactiveIndentGuidesStroke": "#D6D6D6",
     "input.background": "#FFFFFF",
     "input.foreground": "#141414",
     "input.border": "#B8B8B8",
@@ -682,8 +684,7 @@
     {
       "name": "Markdown bold",
       "scope": [
-        "markup.bold",
-        "punctuation.definition.bold"
+        "markup.bold"
       ],
       "settings": {
         "foreground": "#141414",
@@ -693,12 +694,21 @@
     {
       "name": "Markdown italic",
       "scope": [
-        "markup.italic",
-        "punctuation.definition.italic"
+        "markup.italic"
       ],
       "settings": {
         "foreground": "#141414",
         "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "Markdown emphasis delimiters",
+      "scope": [
+        "punctuation.definition.bold",
+        "punctuation.definition.italic"
+      ],
+      "settings": {
+        "foreground": "#636363"
       }
     },
     {
@@ -715,7 +725,11 @@
       "name": "Markdown links",
       "scope": [
         "markup.underline.link",
-        "string.other.link"
+        "string.other.link",
+        "punctuation.definition.link.title.begin.markdown",
+        "punctuation.definition.link.title.end.markdown",
+        "punctuation.definition.link.description.begin.markdown",
+        "punctuation.definition.link.description.end.markdown"
       ],
       "settings": {
         "foreground": "#0067A5"
@@ -736,7 +750,8 @@
       "scope": [
         "markup.raw",
         "markup.inline.raw",
-        "markup.fenced_code.block.markdown"
+        "markup.fenced_code.block.markdown",
+        "punctuation.definition.raw.markdown"
       ],
       "settings": {
         "foreground": "#007A33"

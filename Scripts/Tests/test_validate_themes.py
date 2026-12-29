@@ -178,8 +178,8 @@ class TestValidateThemes(unittest.TestCase):
     def test_r9_token_count_and_key_parity(self) -> None:
         dark_colors = self.base_dark["colors"]
         light_colors = self.base_light["colors"]
-        self.assertEqual(len(dark_colors), 426)
-        self.assertEqual(len(light_colors), 426)
+        self.assertEqual(len(dark_colors), 428)
+        self.assertEqual(len(light_colors), 428)
         self.assertEqual(set(dark_colors.keys()), set(light_colors.keys()))
 
         expected_r9_sample = (
@@ -219,6 +219,8 @@ class TestValidateThemes(unittest.TestCase):
             "inputValidation.warningForeground",
             "inputValidation.infoForeground",
             "editor.placeholder.foreground",
+            "sideBarTitle.connectedTabsBorder",
+            "tree.inactiveIndentGuidesStroke",
         )
         for key in expected_r9_sample:
             with self.subTest(key=key):

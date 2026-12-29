@@ -193,6 +193,25 @@ UI_CONTRAST_CHECKS: tuple[tuple[str, str, str, str | None, float], ...] = (
     ("R9 input validation warning", "inputValidation.warningForeground", "inputValidation.warningBackground", None, 4.5),
     ("R9 input validation info", "inputValidation.infoForeground", "inputValidation.infoBackground", None, 4.5),
     ("R9 editor placeholder", "editor.placeholder.foreground", "editor.background", None, 4.5),
+    ("R9 breadcrumb foreground", "breadcrumb.foreground", "breadcrumb.background", None, 4.5),
+    ("R9 activity bar inactive", "activityBar.inactiveForeground", "activityBar.background", None, 4.5),
+    (
+        "R9 modern activity bar active",
+        "modernActivityBarItem.activeForeground",
+        "modernActivityBarItem.activeBackground",
+        None,
+        4.5,
+    ),
+    ("R9 modern tab active", "modernTab.activeForeground", "modernTab.activeBackground", None, 4.5),
+    ("R9 link on editor selection", "textLink.foreground", "editor.selectionBackground", "editor.background", 4.5),
+    ("R9 link on editor find match", "textLink.foreground", "editor.findMatchBackground", "editor.background", 4.5),
+    (
+        "R9 link on editor word highlight strong",
+        "textLink.foreground",
+        "editor.wordHighlightStrongBackground",
+        "editor.background",
+        4.5,
+    ),
 )
 
 SEMANTIC_CONTRAST_KEYS: tuple[str, ...] = (
