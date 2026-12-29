@@ -175,6 +175,60 @@ class TestValidateThemes(unittest.TestCase):
             f"Expected F11 renamed contrast error, got: {errors}",
         )
 
+    def test_r9_token_count_and_key_parity(self) -> None:
+        dark_colors = self.base_dark["colors"]
+        light_colors = self.base_light["colors"]
+        self.assertEqual(len(dark_colors), 409)
+        self.assertEqual(len(light_colors), 409)
+        self.assertEqual(set(dark_colors.keys()), set(light_colors.keys()))
+
+        expected_r9_sample = (
+            "agents.background",
+            "agentsBadge.foreground",
+            "agentsChatInput.placeholderForeground",
+            "agentsNewSessionButton.hoverBackground",
+            "agentsPanel.foreground",
+            "agentsUnreadBadge.foreground",
+            "surface.background",
+            "surface.border",
+            "surface.foreground",
+            "tab.selectedBackground",
+            "tab.selectedBorderTop",
+            "tab.selectedForeground",
+            "statusBarItem.activeBackground",
+            "statusBarItem.compactHoverBackground",
+            "statusBarItem.errorHoverBackground",
+            "statusBarItem.prominentForeground",
+            "statusBarItem.prominentHoverForeground",
+            "statusBarItem.remoteHoverBackground",
+            "statusBarItem.remoteHoverForeground",
+        )
+        for key in expected_r9_sample:
+            with self.subTest(key=key):
+                self.assertIn(key, dark_colors)
+                self.assertIn(key, light_colors)
+
+    def test_catches_failing_contrast_on_r9_tokens(self) -> None:
+        regressions = [
+            ("dark", "agentsBadge.foreground", "#CD7F32", "R9 agents badge"),
+            ("light", "agentsPanel.foreground", "#E0E0E0", "R9 agents panel"),
+            ("dark", "surface.foreground", "#222222", "R9 surface foreground"),
+            ("light", "tab.selectedForeground", "#E8DED3", "R9 tab selected"),
+            ("dark", "statusBarItem.remoteHoverForeground", "#CD7F32", "R9 status bar remote hover"),
+            ("light", "statusBarItem.prominentForeground", "#DDDDDD", "R9 status bar prominent"),
+        ]
+        for theme_side, key, bad_hex, expected_label in regressions:
+            with self.subTest(theme=theme_side, key=key):
+                pkg, dark, light = self._fresh_copies()
+                target = dark if theme_side == "dark" else light
+                target["colors"][key] = bad_hex
+                with tempfile.TemporaryDirectory() as td:
+                    errors = vt.validate_repo(_write_fixture_repo(Path(td), pkg, dark, light))
+                self.assertTrue(
+                    any(expected_label in err for err in errors),
+                    f"Expected {expected_label!r} contrast error, got: {errors}",
+                )
+
 
 def _write_vsix(path: Path, entries: dict[str, bytes]) -> Path:
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:

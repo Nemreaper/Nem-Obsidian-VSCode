@@ -6,7 +6,7 @@ Checks:
 2. Valid hex color format (#RRGGBB or #RRGGBBAA) across colors, semanticTokenColors, and tokenColors.
 3. Equal key sets (colors, semanticTokenColors, and tokenColors rule/scope parity) across Dark and Light themes.
 4. Valid uiTheme values in package.json matching each theme JSON's type field.
-5. WCAG 2.1 contrast ratios across key foreground/background pairs (including F2, F3, and F11 tokens).
+5. WCAG 2.1 contrast ratios across key foreground/background pairs (including F2, F3, F11, and R9 tokens).
 6. Optional release metadata / tag parity (--expected-tag, --github-output) and VSIX archive verification (--verify-vsix).
 """
 
@@ -91,6 +91,95 @@ UI_CONTRAST_CHECKS: tuple[tuple[str, str, str, str | None, float], ...] = (
         None,
         4.5,
     ),
+    ("R9 agents badge", "agentsBadge.foreground", "agentsBadge.background", None, 4.5),
+    ("R9 agents chat input", "agentsChatInput.foreground", "agentsChatInput.background", None, 4.5),
+    (
+        "R9 agents chat input placeholder",
+        "agentsChatInput.placeholderForeground",
+        "agentsChatInput.background",
+        None,
+        4.5,
+    ),
+    (
+        "R9 agents new session button",
+        "agentsNewSessionButton.foreground",
+        "agentsNewSessionButton.background",
+        None,
+        4.5,
+    ),
+    (
+        "R9 agents new session button hover",
+        "agentsNewSessionButton.foreground",
+        "agentsNewSessionButton.hoverBackground",
+        None,
+        4.5,
+    ),
+    ("R9 agents panel", "agentsPanel.foreground", "agentsPanel.background", None, 4.5),
+    ("R9 agents unread badge", "agentsUnreadBadge.foreground", "agentsUnreadBadge.background", None, 4.5),
+    ("R9 agents canvas foreground", "foreground", "agents.background", None, 4.5),
+    ("R9 surface foreground", "surface.foreground", "surface.background", None, 4.5),
+    ("R9 tab selected", "tab.selectedForeground", "tab.selectedBackground", None, 4.5),
+    (
+        "R9 tab unfocused inactive",
+        "tab.unfocusedInactiveForeground",
+        "tab.unfocusedInactiveBackground",
+        None,
+        4.5,
+    ),
+    ("R9 status bar no folder", "statusBar.noFolderForeground", "statusBar.noFolderBackground", None, 4.5),
+    ("R9 status bar inactive", "statusBar.foreground", "statusBar.inactiveBackground", None, 4.5),
+    (
+        "R9 status bar prominent",
+        "statusBarItem.prominentForeground",
+        "statusBarItem.prominentBackground",
+        None,
+        4.5,
+    ),
+    (
+        "R9 status bar prominent hover",
+        "statusBarItem.prominentHoverForeground",
+        "statusBarItem.prominentHoverBackground",
+        None,
+        4.5,
+    ),
+    (
+        "R9 status bar remote hover",
+        "statusBarItem.remoteHoverForeground",
+        "statusBarItem.remoteHoverBackground",
+        None,
+        4.5,
+    ),
+    (
+        "R9 status bar error hover",
+        "statusBarItem.errorForeground",
+        "statusBarItem.errorHoverBackground",
+        None,
+        4.5,
+    ),
+    (
+        "R9 status bar active bg",
+        "statusBar.foreground",
+        "statusBarItem.activeBackground",
+        "statusBar.background",
+        4.5,
+    ),
+    (
+        "R9 status bar compact hover bg",
+        "statusBar.foreground",
+        "statusBarItem.compactHoverBackground",
+        "statusBar.background",
+        4.5,
+    ),
+    ("R9 activity bar active bg", "activityBar.foreground", "activityBar.activeBackground", None, 4.5),
+    (
+        "R9 activity bar top inactive",
+        "activityBarTop.inactiveForeground",
+        "activityBar.background",
+        None,
+        4.5,
+    ),
+    ("R9 chat request bubble", "foreground", "chat.requestBubbleBackground", None, 4.5),
+    ("R9 chat request bubble hover", "foreground", "chat.requestBubbleHoverBackground", None, 4.5),
 )
 
 SEMANTIC_CONTRAST_KEYS: tuple[str, ...] = (
