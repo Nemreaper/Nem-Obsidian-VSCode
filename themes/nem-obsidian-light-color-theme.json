@@ -395,6 +395,7 @@
     "statusBarItem.activeBackground": "#00000022",
     "statusBarItem.compactHoverBackground": "#0000001F",
     "statusBarItem.errorHoverBackground": "#A62424",
+    "statusBarItem.errorHoverForeground": "#FFFFFF",
     "statusBarItem.focusBorder": "#A24D00",
     "statusBarItem.prominentForeground": "#141414",
     "statusBarItem.prominentHoverForeground": "#141414",

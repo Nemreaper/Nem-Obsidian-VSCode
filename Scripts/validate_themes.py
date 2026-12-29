@@ -151,7 +151,7 @@ UI_CONTRAST_CHECKS: tuple[tuple[str, str, str, str | None, float], ...] = (
     ),
     (
         "R9 status bar error hover",
-        "statusBarItem.errorForeground",
+        "statusBarItem.errorHoverForeground",
         "statusBarItem.errorHoverBackground",
         None,
         4.5,

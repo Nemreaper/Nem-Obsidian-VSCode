@@ -178,8 +178,8 @@ class TestValidateThemes(unittest.TestCase):
     def test_r9_token_count_and_key_parity(self) -> None:
         dark_colors = self.base_dark["colors"]
         light_colors = self.base_light["colors"]
-        self.assertEqual(len(dark_colors), 409)
-        self.assertEqual(len(light_colors), 409)
+        self.assertEqual(len(dark_colors), 410)
+        self.assertEqual(len(light_colors), 410)
         self.assertEqual(set(dark_colors.keys()), set(light_colors.keys()))
 
         expected_r9_sample = (
@@ -198,6 +198,7 @@ class TestValidateThemes(unittest.TestCase):
             "statusBarItem.activeBackground",
             "statusBarItem.compactHoverBackground",
             "statusBarItem.errorHoverBackground",
+            "statusBarItem.errorHoverForeground",
             "statusBarItem.prominentForeground",
             "statusBarItem.prominentHoverForeground",
             "statusBarItem.remoteHoverBackground",
@@ -214,6 +215,8 @@ class TestValidateThemes(unittest.TestCase):
             ("light", "agentsPanel.foreground", "#E0E0E0", "R9 agents panel"),
             ("dark", "surface.foreground", "#222222", "R9 surface foreground"),
             ("light", "tab.selectedForeground", "#E8DED3", "R9 tab selected"),
+            ("dark", "statusBarItem.errorHoverForeground", "#CCCCCC", "R9 status bar error hover"),
+            ("light", "statusBarItem.errorHoverForeground", "#141414", "R9 status bar error hover"),
             ("dark", "statusBarItem.remoteHoverForeground", "#CD7F32", "R9 status bar remote hover"),
             ("light", "statusBarItem.prominentForeground", "#DDDDDD", "R9 status bar prominent"),
         ]
@@ -228,6 +231,17 @@ class TestValidateThemes(unittest.TestCase):
                     any(expected_label in err for err in errors),
                     f"Expected {expected_label!r} contrast error, got: {errors}",
                 )
+
+    def test_catches_missing_error_hover_foreground(self) -> None:
+        pkg, dark, light = self._fresh_copies()
+        del dark["colors"]["statusBarItem.errorHoverForeground"]
+        del light["colors"]["statusBarItem.errorHoverForeground"]
+        with tempfile.TemporaryDirectory() as td:
+            errors = vt.validate_repo(_write_fixture_repo(Path(td), pkg, dark, light))
+        self.assertTrue(
+            any("R9 status bar error hover" in err and "statusBarItem.errorHoverForeground" in err for err in errors),
+            f"Expected missing statusBarItem.errorHoverForeground error, got: {errors}",
+        )
 
 
 def _write_vsix(path: Path, entries: dict[str, bytes]) -> Path:
