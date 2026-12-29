@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.1 — 2026-12-29
+
+- Expanded theme coverage to 428 color keys in full Dark/Light parity (`+18` worthwhile R9/Round 3 tokens, skipping noise keys).
+- Fixed Explorer focus box styling with `list.focusOutline: #4A4A4A` and a borderless `#333333` selected pill via `list.focusAndSelectionOutline: #333333`.
+- Refined chrome surfaces with seamless `#333333` structural dividers, clean rule-free sidebar/overview ruler/active line styling, and neutral charcoal surfaces.
+- Matched exact Obsidian breadcrumb, status-bar, and ribbon luminance (`#CCCCCC` / `#B3B3B3` / `#9B9B9B`) alongside link-safe `#CD7F3220` selection highlighting.
+- Polished Markdown punctuation `tokenColors` (`V20–V22`) and expanded automated WCAG 2.1 contrast validation to `59 UI + 7 semantic` checks per theme.
+
 ## v1.1.0 — 2026-12-28
 
 - Added 58 new VS Code 1.151+ theme color tokens (`352 -> 410` total across Dark and `O4 — True Anti-Obsidian` Light with exact Dark/Light parity), covering `agents*`, `surface.*`, `tab.selected*`, and `statusBarItem.*` (including `statusBarItem.errorHoverForeground`).
